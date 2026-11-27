@@ -1,5 +1,5 @@
 
-name: Python-Application-CI
+name: Production-Style-Python-CI
 
 on:
   push:
@@ -15,10 +15,43 @@ on:
 permissions:
   contents: read
 
+# Cancel older runs for the same branch or PR
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+
+  # JOB 1: UNIT TESTING
   test:
-    name: Unit Testing
+    name: Unit Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Execute unit tests
+        run: python -m pytest -v
+
+  # JOB 2: CODE QUALITY
+  lint:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout source code
@@ -29,10 +62,53 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+      - name: Install Ruff
+        run: pip install ruff
 
-      - name: Run unit tests
-        run: python -m pytest -v
+      - name: Run lint checks
+        run: ruff check app tests
+
+  # JOB 3: DEPENDENCY SECURITY
+  security:
+    name: Dependency Security Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install security scanner
+        run: pip install pip-audit
+
+      - name: Scan dependencies
+        run: pip-audit -r requirements.txt
+
+  # JOB 4: PACKAGE APPLICATION
+  package:
+    name: Package Application
+    needs: [test, lint, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Validate Python syntax
+        run: python -m compileall -q app
+
+      - name: Create application package
+        run: tar -czf application-source.tar.gz app
+
+      - name: Upload application artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-source
+          path: application-source.tar.gz
+          retention-days: 7
