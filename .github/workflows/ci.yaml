@@ -112,3 +112,14 @@ jobs:
           name: application-source
           path: application-source.tar.gz
           retention-days: 7
+    # JOB 5: FAILURE NOTIFICATION
+  notify-failure:
+    name: CI Failure Notification
+    needs: [test, lint, security]
+    if: failure()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Report CI failure
+        run: echo "CI pipeline failed. Check failed jobs."
+ 
