@@ -1,0 +1,13 @@
+
+name: Application-CI
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  call-reusable-ci:
+    uses: ./.github/workflows/reusable-ci.yaml
+    with:
+      python-version: "3.12"
