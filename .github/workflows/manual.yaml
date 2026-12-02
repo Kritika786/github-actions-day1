@@ -1,0 +1,15 @@
+name: Manual-deployment
+
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    name: manul deployment
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v4
+
+      - name: display deployment msg
+        run: echo "deployment triggerd manually"
