@@ -2,6 +2,21 @@ name: Manual-deployment
 
 on:
   workflow_dispatch:
+    inputs:
+      environment:
+      description: "select deployment environment"
+      required: true
+      type: choice
+      options:
+        - dev
+        - QU
+        - prod
+
+      version:
+        description: "app version"
+        required: true
+        type: string
+        default: "1.0.0"
 jobs:
   deploy:
     name: manul deployment
@@ -12,4 +27,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: display deployment msg
-        run: echo "deployment triggerd manually"
+        run: |
+          echo "deployment triggerd manually"  
+          echo "Environment: ${{ inputs.environment }}"
