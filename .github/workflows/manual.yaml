@@ -12,11 +12,11 @@ on:
         - QU
         - prod
 
-      version:
-        description: "app version"
-        required: true
-        type: string
-        default: "1.0.0"
+    version:
+      description: "app version"
+      required: true
+      type: string
+      default: "1.0.0"
 jobs:
   deploy:
     name: manul deployment
