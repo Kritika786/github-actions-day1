@@ -2,8 +2,8 @@
 name: Manual-Deployment
 
 on:
-  schedule:
-    - cron: '*/2 * * * *'
+  # schedule:
+  #   - cron: '* * * * *'
 
   workflow_dispatch:
     inputs:
